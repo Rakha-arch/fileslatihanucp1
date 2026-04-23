@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Galeri Multimedia — Tech Community</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --card: #1a1a28;
+      --border: #2a2a42;
+      --accent: #7c3aed;
+      --accent2: #06b6d4;
+      --accent3: #f59e0b;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --green: #10b981;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(124,58,237,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124,58,237,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .nav-brand {
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--accent2);
+    }
+
+    .nav-brand span { color: var(--accent); }
+
+    .nav-links { display: flex; gap: 0.5rem; }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.4rem 0.9rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--text);
+      border-color: var(--border);
+      background: var(--card);
+    }
+
+    .nav-links a.active { color: var(--accent2); border-color: var(--accent2); }
+
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 4rem 2rem 6rem;
+    }
+
+    .page-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent3);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 0.8rem;
+    }
+
+    h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      margin-bottom: 0.6rem;
+    }
+
+    h1 em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 3rem;
+      line-height: 1.6;
+    }
+
+    /* Section headers */
+    .media-section { margin-bottom: 3rem; }
+
+    .media-label {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .media-label .tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      border: 1px solid var(--border);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+    }
+
+    .media-label h2 { font-size: 1.2rem; font-weight: 700; }
+
+    .media-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    /* Image gallery */
+    .img-wrap {
+      position: relative;
+      overflow: hidden;
+      height: 320px;
+    }
+
+    .gallery-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .img-overlay {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 1.5rem;
+      background: linear-gradient(transparent, rgba(10,10,15,0.9));
+    }
+
+    .img-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+
+    .img-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+    }
+
+    .img-controls {
+      display: flex;
+      gap: 0.6rem;
+      padding: 1rem 1.2rem;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .btn-img {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-img:hover { border-color: var(--accent2); color: var(--accent2); }
+
+    .img-counter {
+      margin-left: auto;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .img-dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .dot.active { background: var(--accent2); width: 18px; border-radius: 3px; }
+
+    /* Video */
+    .video-wrap {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+    }
+
+    .video-wrap iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: none;
+    }
+
+    .video-info {
+      padding: 1rem 1.2rem;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .yt-badge {
+      background: #ff0000;
+      color: white;
+      font-size: 0.65rem;
+      font-family: 'Space Mono', monospace;
+      padding: 0.2rem 0.5rem;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .video-title { font-size: 0.88rem; font-weight: 600; }
+
+    /* Audio player */
+    .audio-player {
+      padding: 1.5rem;
+    }
+
+    .audio-track-info {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .track-art {
+      width: 56px; height: 56px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+      transition: transform 0.3s;
+    }
+
+    .track-art.playing { animation: spin 4s linear infinite; }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    .track-name { font-size: 1rem; font-weight: 700; }
+    .track-artist { font-size: 0.8rem; color: var(--muted); font-family: 'Space Mono', monospace; }
+
+    audio { display: none; }
+
+    .progress-bar {
+      position: relative;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 2px;
+      width: 0%;
+      transition: width 0.1s;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 1.2rem;
+    }
+
+    .audio-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .btn-play {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: none;
+      color: white;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      box-shadow: 0 0 16px rgba(124,58,237,0.4);
+    }
+
+    .btn-play:hover { transform: scale(1.08); box-shadow: 0 0 24px rgba(124,58,237,0.6); }
+
+    .btn-audio {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-audio:hover { border-color: var(--accent); color: var(--accent); }
+
+    .volume-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-left: auto;
+    }
+
+    .vol-icon { font-size: 0.9rem; color: var(--muted); }
+
+    input[type="range"] {
+      width: 80px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .status-bar {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .status-chip.on { border-color: var(--green); color: var(--green); background: rgba(16,185,129,0.08); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-family: 'Space Mono', monospace;
+      position: relative;
+      z-index: 1;
+    }
+
+    footer span { color: var(--accent); }
+
+    @media (max-width: 600px) {
+      main { padding: 2rem 1rem 4rem; }
+      nav { padding: 0 1rem; }
+      h1 { font-size: 1.8rem; }
+      .img-wrap { height: 200px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand"><span>//</span> TECH<span>.</span>COMMUNITY</div>
+  <div class="nav-links">
+    <a href="./index.html">Home</a>
+    <a href="./form.html">Daftar</a>
+    <a href="./gallery.html" class="active">Galeri</a>
+  </div>
+</nav>
+
+<main>
+  <div class="page-tag">// galeri multimedia</div>
+  <h1>Konten <em>Multimedia</em></h1>
+  <p class="subtitle">Temukan inspirasi melalui foto, video, dan musik seputar dunia teknologi.</p>
+
+  <!-- IMAGE GALLERY -->
+  <section class="media-section">
+    <div class="media-label">
+      <span class="tag">01 / FOTO</span>
+      <h2>Galeri Foto Teknologi</h2>
+    </div>
+    <div class="media-card">
+      <div class="img-wrap">
+        <img class="gallery-img" id="mainImg" src="" alt="Tech Photo" />
+        <div class="img-overlay">
+          <div class="img-title" id="imgTitle">Loading...</div>
+          <div class="img-desc" id="imgDesc">—</div>
+        </div>
+      </div>
+      <div class="img-controls">
+        <button class="btn-img" onclick="prevImg()">← Sebelumnya</button>
+        <div class="img-dots" id="imgDots"></div>
+        <button class="btn-img" onclick="nextImg()">Selanjutnya →</button>
+        <button class="btn-img" onclick="showImgInfo()">ℹ Info</button>
+        <span class="img-counter" id="imgCounter">1 / 4</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIDEO -->
+  <section class="media-section">
+    <div class="media-label">
+      <span class="tag">02 / VIDEO</span>
+      <h2>Video Teknologi</h2>
+    </div>
+    <div class="media-card">
+      <div class="video-wrap">
+        <iframe
+          src="https://www.youtube.com/embed/RR2EI8EEOOw?rel=0&modestbranding=1"
+          title="Tech Community Video"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+      </div>
+      <div class="video-info">
+        <span class="yt-badge">▶ YouTube</span>
+        <span class="video-title">Tonton video inspiratif seputar teknologi dan inovasi</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- AUDIO PLAYER -->
+  <section class="media-section">
+    <div class="media-label">
+      <span class="tag">03 / AUDIO</span>
+      <h2>Pemutar Audio</h2>
+    </div>
+    <div class="media-card">
+      <div class="audio-player">
+        <!-- Hidden native audio element -->
+        <audio id="audioPlayer" loop>
+          <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg"/>
+          Browser Anda tidak mendukung tag audio.
+        </audio>
+
+        <div class="audio-track-info">
+          <div class="track-art" id="trackArt">🎵</div>
+          <div>
+            <div class="track-name">Tech Vibes — Lo-fi Mix</div>
+            <div class="track-artist">Tech Community Radio · 2026</div>
+          </div>
+        </div>
+
+        <div class="progress-bar" id="progressBar" onclick="seek(event)">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="time-row">
+          <span id="currentTime">0:00</span>
+          <span id="totalTime">0:00</span>
+        </div>
+
+        <div class="audio-controls">
+          <button class="btn-play" id="playBtn" onclick="togglePlay()">▶</button>
+          <button class="btn-audio" onclick="stopAudio()">■ Stop</button>
+          <button class="btn-audio" onclick="rewindAudio()">↩ -10s</button>
+          <button class="btn-audio" onclick="showAudioInfo()">ℹ Info</button>
+          <div class="volume-wrap">
+            <span class="vol-icon">🔊</span>
+            <input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="1" oninput="setVolume(this.value)"/>
+          </div>
+        </div>
+
+        <div class="status-bar">
+          <span class="status-chip" id="chipStatus">⏸ PAUSED</span>
+          <span class="status-chip" id="chipLoop">🔁 LOOP: ON</span>
+          <span class="status-chip" id="chipVol">🔊 VOL: 100%</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  &copy; 2026 <span>Tech Community</span> — Built with HTML, CSS & JavaScript
+</footer>
+
+<script>
+  /* =========== IMAGE GALLERY =========== */
+  const images = [
+    {
+      src: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=900&q=80",
+      title: "Ruang Kerja Modern",
+      desc: "Workspace yang nyaman untuk para developer"
+    },
+    {
+      src: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=900&q=80",
+      title: "Dunia Elektronik",
+      desc: "Komponen elektronik yang membentuk inovasi"
+    },
+    {
+      src: "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=900&q=80",
+      title: "Coding Session",
+      desc: "Menulis kode untuk membangun masa depan"
+    },
+    {
+      src: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=900&q=80",
+      title: "Koneksi Global",
+      desc: "Teknologi menghubungkan dunia tanpa batas"
+    },
+  ];
+
+  let currentImg = 0;
+
+  function buildDots() {
+    const dotsEl = document.getElementById('imgDots');
+    dotsEl.innerHTML = '';
+    images.forEach((_, i) => {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i === currentImg ? ' active' : '');
+      d.onclick = () => goToImg(i);
+      dotsEl.appendChild(d);
+    });
+  }
+
+  function updateImg() {
+    const img = images[currentImg];
+    const el  = document.getElementById('mainImg');
+    el.style.opacity = '0';
+    el.style.transform = 'scale(1.04)';
+    setTimeout(() => {
+      el.src = img.src;
+      el.onload = () => {
+        el.style.opacity = '1';
+        el.style.transform = 'scale(1)';
+      };
+      document.getElementById('imgTitle').textContent   = img.title;
+      document.getElementById('imgDesc').textContent    = img.desc;
+      document.getElementById('imgCounter').textContent = `${currentImg + 1} / ${images.length}`;
+    }, 200);
+    buildDots();
+  }
+
+  function nextImg() { currentImg = (currentImg + 1) % images.length; updateImg(); }
+  function prevImg() { currentImg = (currentImg - 1 + images.length) % images.length; updateImg(); }
+  function goToImg(i) { currentImg = i; updateImg(); }
+
+  function showImgInfo() {
+    const img = images[currentImg];
+    alert(`📸 INFO FOTO\n\nJudul  : ${img.title}\nDeskripsi : ${img.desc}\nIndeks : ${currentImg + 1} dari ${images.length}`);
+  }
+
+  // Auto-advance every 5s
+  let interval = setInterval(nextImg, 5000);
+
+  function resetInterval() {
+    clearInterval(interval);
+    interval = setInterval(nextImg, 5000);
+  }
+
+  function nextImg() {
+    currentImg = (currentImg + 1) % images.length;
+    updateImg();
+    resetInterval();
+  }
+
+  function prevImg() {
+    currentImg = (currentImg - 1 + images.length) % images.length;
+    updateImg();
+    resetInterval();
+  }
+  updateImg();
+
+  /* =========== AUDIO PLAYER =========== */
+  const audio    = document.getElementById('audioPlayer');
+  const playBtn  = document.getElementById('playBtn');
+  const trackArt = document.getElementById('trackArt');
+  let isPlaying  = false;
+
+  function togglePlay() {
+    if (isPlaying) {
+      audio.pause();
+      playBtn.textContent = '▶';
+      trackArt.classList.remove('playing');
+      document.getElementById('chipStatus').textContent = '⏸ PAUSED';
+      document.getElementById('chipStatus').classList.remove('on');
+    } else {
+      audio.play();
+      playBtn.textContent = '⏸';
+      trackArt.classList.add('playing');
+      document.getElementById('chipStatus').textContent = '▶ PLAYING';
+      document.getElementById('chipStatus').classList.add('on');
+    }
+    isPlaying = !isPlaying;
+  }
+
+  function stopAudio() {
+    audio.pause();
+    audio.currentTime = 0;
+    playBtn.textContent = '▶';
+    trackArt.classList.remove('playing');
+    isPlaying = false;
+    document.getElementById('chipStatus').textContent = '■ STOPPED';
+    document.getElementById('chipStatus').classList.remove('on');
+  }
+
+  function rewindAudio() {
+    audio.currentTime = Math.max(0, audio.currentTime - 10);
+  }
+
+  function setVolume(v) {
+    audio.volume = v;
+    const pct = Math.round(v * 100);
+    document.getElementById('chipVol').textContent = `🔊 VOL: ${pct}%`;
+  }
+
+  function formatTime(s) {
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60);
+    return `${m}:${sec.toString().padStart(2,'0')}`;
+  }
+
+  audio.addEventListener('timeupdate', () => {
+    if (!audio.duration) return;
+    const pct = (audio.currentTime / audio.duration) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('currentTime').textContent = formatTime(audio.currentTime);
+    document.getElementById('totalTime').textContent   = formatTime(audio.duration);
+  });
+
+  function seek(e) {
+    const bar = document.getElementById('progressBar');
+    const pct = e.offsetX / bar.offsetWidth;
+    if (audio.duration) audio.currentTime = pct * audio.duration;
+  }
+
+  function showAudioInfo() {
+    const dur  = audio.duration ? formatTime(audio.duration) : 'Belum dimuat';
+    const cur  = formatTime(audio.currentTime);
+    const vol  = Math.round(audio.volume * 100);
+    const stat = isPlaying ? 'Sedang diputar' : 'Dijeda';
+    alert(`🎵 INFO AUDIO\n\nJudul    : Tech Vibes — Lo-fi Mix\nArtis    : Tech Community Radio\nDurasi   : ${dur}\nPosisi   : ${cur}\nVolume   : ${vol}%\nStatus   : ${stat}`);
+  }
+</script>
+</body>
+</html>

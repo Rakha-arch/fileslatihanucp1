@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tech Community</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --card: #1a1a28;
+      --border: #2a2a42;
+      --accent: #7c3aed;
+      --accent2: #06b6d4;
+      --accent3: #f59e0b;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --green: #10b981;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(124,58,237,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124,58,237,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .nav-brand {
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--accent2);
+      letter-spacing: -0.5px;
+    }
+
+    .nav-brand span { color: var(--accent); }
+
+    .nav-links { display: flex; gap: 0.5rem; }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.4rem 0.9rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--text);
+      border-color: var(--border);
+      background: var(--card);
+    }
+
+    .nav-links a.active { color: var(--accent2); border-color: var(--accent2); }
+
+    main { position: relative; z-index: 1; }
+
+    /* Hero */
+    .hero {
+      padding: 6rem 2rem 4rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(124,58,237,0.12);
+      border: 1px solid rgba(124,58,237,0.3);
+      color: #a78bfa;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      margin-bottom: 1.5rem;
+      letter-spacing: 1px;
+    }
+
+    .hero-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 6px #10b981;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.8rem, 7vw, 5rem);
+      font-weight: 800;
+      line-height: 1.05;
+      margin-bottom: 1.2rem;
+    }
+
+    .hero h1 .line1 { color: var(--text); display: block; }
+    .hero h1 .line2 {
+      display: block;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 560px;
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-cta { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.7rem 1.5rem;
+      border-radius: 8px;
+      transition: all 0.2s;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 0 20px rgba(124,58,237,0.4);
+    }
+
+    .btn-primary:hover {
+      background: #6d28d9;
+      box-shadow: 0 0 30px rgba(124,58,237,0.6);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--accent2);
+      border: 1px solid var(--accent2);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(6,182,212,0.1);
+      transform: translateY(-1px);
+    }
+
+    /* Stats strip */
+    .stats {
+      max-width: 900px;
+      margin: 0 auto 4rem;
+      padding: 0 2rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+      transition: border-color 0.2s;
+    }
+
+    .stat-card:hover { border-color: var(--accent); }
+
+    .stat-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent2);
+      display: block;
+    }
+
+    .stat-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 0.3rem; }
+
+    /* Members Table */
+    .section {
+      max-width: 900px;
+      margin: 0 auto 4rem;
+      padding: 0 2rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent3);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .section h2 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    thead {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      padding: 0.9rem 1.2rem;
+      text-align: left;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 400;
+    }
+
+    td {
+      padding: 0.9rem 1.2rem;
+      font-size: 0.9rem;
+      border-bottom: 1px solid rgba(42,42,66,0.5);
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    tr:hover td { background: rgba(124,58,237,0.05); }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-family: 'Space Mono', monospace;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      font-weight: 400;
+    }
+
+    .badge-web { background: rgba(6,182,212,0.15); color: var(--accent2); }
+    .badge-mobile { background: rgba(245,158,11,0.15); color: var(--accent3); }
+    .badge-ai { background: rgba(124,58,237,0.15); color: #a78bfa; }
+    .badge-data { background: rgba(16,185,129,0.15); color: var(--green); }
+    .badge-cyber { background: rgba(239,68,68,0.15); color: #f87171; }
+
+    .avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-right: 0.6rem;
+      vertical-align: middle;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .member-cell { display: flex; align-items: center; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-family: 'Space Mono', monospace;
+      position: relative;
+      z-index: 1;
+    }
+
+    footer span { color: var(--accent); }
+
+    @media (max-width: 600px) {
+      .stats { grid-template-columns: 1fr; }
+      nav { padding: 0 1rem; }
+      .hero { padding: 3rem 1rem 2rem; }
+      .section { padding: 0 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand"><span>//</span> TECH<span>.</span>COMMUNITY</div>
+  <div class="nav-links">
+    <a href="./index.html" class="active">Home</a>
+    <a href="./form.html">Daftar</a>
+    <a href="./gallery.html">Galeri</a>
+  </div>
+</nav>
+
+<main>
+  <section class="hero">
+    <div class="hero-badge">AKTIF SEKARANG</div>
+    <h1>
+      <span class="line1">Bergabunglah dengan</span>
+      <span class="line2">Tech Community</span>
+    </h1>
+    <p>
+      Komunitas teknologi terbuka untuk pelajar, mahasiswa, dan profesional yang ingin
+      berkembang bersama — dari web development, AI, mobile apps, hingga cybersecurity.
+    </p>
+    <div class="hero-cta">
+      <a href="./form.html" class="btn btn-primary">→ Daftar Sekarang</a>
+      <a href="./gallery.html" class="btn btn-secondary">Lihat Galeri</a>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat-card">
+      <span class="stat-num" id="memberCount">0</span>
+      <div class="stat-label">Total Anggota</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num">5+</span>
+      <div class="stat-label">Bidang Minat</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num">2026</span>
+      <div class="stat-label">Tahun Berdiri</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <span class="section-tag">// data anggota</span>
+    </div>
+    <h2 style="margin-bottom:1.2rem;">Daftar Anggota</h2>
+    <div class="table-wrap">
+      <table id="memberTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nama</th>
+            <th>Email</th>
+            <th>Bidang Minat</th>
+          </tr>
+        </thead>
+        <tbody id="memberBody">
+          <!-- Populated by JS -->
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  &copy; 2026 <span>Tech Community</span> — Built with HTML, CSS & JavaScript
+</footer>
+
+<script>
+  // Shared member array (seed data)
+  const members = [
+    { nama: "Andi Pratama",    email: "andi@example.com",    minat: "Web Development" },
+    { nama: "Sari Dewi",       email: "sari@example.com",    minat: "Artificial Intelligence" },
+    { nama: "Rizki Maulana",   email: "rizki@example.com",   minat: "Mobile Development" },
+    { nama: "Putri Handayani", email: "putri@example.com",   minat: "Data Science" },
+    { nama: "Budi Santoso",    email: "budi@example.com",    minat: "Cybersecurity" },
+  ];
+
+  // Load any members added via form page
+  const stored = JSON.parse(localStorage.getItem('tc_members') || '[]');
+
+  stored.forEach(m => {
+    if (!members.some(x => x.email === m.email)) {
+      members.push(m);
+    }
+  });
+  const badgeMap = {
+    "Web Development":     "badge-web",
+    "Mobile Development":  "badge-mobile",
+    "Artificial Intelligence": "badge-ai",
+    "Data Science":        "badge-data",
+    "Cybersecurity":       "badge-cyber",
+  };
+
+  function initials(name) {
+    return name.split(' ').slice(0,2).map(w => w[0]).join('').toUpperCase();
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('memberBody');
+    tbody.innerHTML = '';
+    members.forEach((m, i) => {
+      const cls = badgeMap[m.minat] || 'badge-web';
+      tbody.innerHTML += `
+        <tr>
+          <td style="font-family:'Space Mono',monospace;font-size:0.75rem;color:var(--muted);">${String(i+1).padStart(2,'0')}</td>
+          <td><div class="member-cell"><span class="avatar">${initials(m.nama)}</span>${m.nama}</div></td>
+          <td style="font-family:'Space Mono',monospace;font-size:0.8rem;color:var(--muted);">${m.email}</td>
+          <td><span class="badge ${cls}">${m.minat}</span></td>
+        </tr>`;
+    });
+  }
+
+  // Animate counter
+  function animateCount(el, target, duration = 1200) {
+    let start = 0;
+    const step = Math.ceil(target / (duration / 16));
+    const timer = setInterval(() => {
+      start = Math.min(start + step, target);
+      el.textContent = start + '+';
+      if (start >= target) clearInterval(timer);
+    }, 16);
+  }
+
+  renderTable();
+  animateCount(document.getElementById('memberCount'), members.length);
+  const last = JSON.parse(localStorage.getItem('tc_last_user'));
+
+  if (last) {
+    const welcome = document.createElement('div');
+    welcome.style.position = 'fixed';
+    welcome.style.bottom = '20px';
+    welcome.style.right = '20px';
+    welcome.style.background = '#7c3aed';
+    welcome.style.color = 'white';
+    welcome.style.padding = '10px 16px';
+    welcome.style.borderRadius = '8px';
+    welcome.style.fontSize = '0.8rem';
+    welcome.style.boxShadow = '0 0 20px rgba(124,58,237,0.5)';
+    welcome.textContent = `👋 Halo ${last.nama}!`;
+
+    document.body.appendChild(welcome);
+
+    setTimeout(() => welcome.remove(), 4000);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Daftar Anggota — Tech Community</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --card: #1a1a28;
+      --border: #2a2a42;
+      --accent: #7c3aed;
+      --accent2: #06b6d4;
+      --accent3: #f59e0b;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(124,58,237,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124,58,237,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .nav-brand {
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--accent2);
+    }
+
+    .nav-brand span { color: var(--accent); }
+
+    .nav-links { display: flex; gap: 0.5rem; }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.4rem 0.9rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--text);
+      border-color: var(--border);
+      background: var(--card);
+    }
+
+    .nav-links a.active { color: var(--accent2); border-color: var(--accent2); }
+
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 4rem 2rem 6rem;
+    }
+
+    .page-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent3);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 0.8rem;
+    }
+
+    h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      margin-bottom: 0.6rem;
+    }
+
+    h1 em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 2.5rem;
+      line-height: 1.6;
+    }
+
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+    }
+
+    .field { margin-bottom: 1.4rem; }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-family: 'Space Mono', monospace;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 0.5rem;
+    }
+
+    label .required { color: var(--red); margin-left: 2px; }
+
+    input[type="text"],
+    input[type="email"],
+    select {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124,58,237,0.15);
+    }
+
+    input.valid { border-color: var(--green); }
+    input.invalid { border-color: var(--red); }
+
+    select option { background: var(--surface); }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .field-error {
+      font-size: 0.75rem;
+      color: var(--red);
+      margin-top: 0.35rem;
+      font-family: 'Space Mono', monospace;
+      display: none;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.8rem;
+      align-items: center;
+    }
+
+    .btn-submit {
+      flex: 1;
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 0.85rem 1.5rem;
+      border-radius: 8px;
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 0 20px rgba(124,58,237,0.3);
+    }
+
+    .btn-submit:hover {
+      background: #6d28d9;
+      box-shadow: 0 0 30px rgba(124,58,237,0.5);
+      transform: translateY(-1px);
+    }
+
+    .btn-submit:active { transform: translateY(0); }
+
+    .btn-back {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-back:hover { color: var(--text); border-color: var(--muted); }
+
+    /* Success panel */
+    .success-panel {
+      display: none;
+      background: rgba(16,185,129,0.08);
+      border: 1px solid rgba(16,185,129,0.3);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .success-panel.show { display: block; animation: slideIn 0.4s ease; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .success-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--green);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .success-title::before {
+      content: '✓';
+      width: 20px; height: 20px;
+      background: var(--green);
+      color: #0a0a0f;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .success-data {
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .data-row {
+      display: flex;
+      gap: 0.8rem;
+      font-size: 0.88rem;
+    }
+
+    .data-key {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      width: 90px;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+
+    .data-val { color: var(--text); font-weight: 600; }
+
+    /* Stored list */
+    .stored-section { margin-top: 2.5rem; }
+
+    .stored-section h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .count-badge {
+      background: var(--accent);
+      color: white;
+      font-size: 0.7rem;
+      font-family: 'Space Mono', monospace;
+      padding: 0.1rem 0.5rem;
+      border-radius: 10px;
+    }
+
+    .stored-list { display: grid; gap: 0.6rem; }
+
+    .stored-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      animation: slideIn 0.3s ease;
+    }
+
+    .stored-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .stored-info { flex: 1; }
+    .stored-name { font-weight: 700; font-size: 0.9rem; }
+    .stored-detail { font-size: 0.75rem; color: var(--muted); font-family: 'Space Mono', monospace; }
+
+    .stored-minat {
+      font-size: 0.7rem;
+      font-family: 'Space Mono', monospace;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      background: rgba(124,58,237,0.15);
+      color: #a78bfa;
+    }
+
+    @media (max-width: 600px) {
+      main { padding: 2rem 1rem 4rem; }
+      nav { padding: 0 1rem; }
+      h1 { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand"><span>//</span> TECH<span>.</span>COMMUNITY</div>
+  <div class="nav-links">
+    <a href="./index.html">Home</a>
+    <a href="./form.html" class="active">Daftar</a>
+    <a href="./gallery.html">Galeri</a>
+  </div>
+</nav>
+
+<main>
+  <div class="page-tag">// form pendaftaran</div>
+  <h1>Jadi Anggota <em>Tech Community</em></h1>
+  <p class="subtitle">Isi data di bawah ini untuk bergabung dengan komunitas kami. Gratis, terbuka untuk semua!</p>
+
+  <div class="form-card">
+    <div class="field">
+      <label>Nama Lengkap <span class="required">*</span></label>
+      <input type="text" id="nama" placeholder="contoh: Budi Santoso" autocomplete="off"/>
+      <div class="field-error" id="err-nama">Nama tidak boleh kosong.</div>
+    </div>
+
+    <div class="field">
+      <label>Alamat Email <span class="required">*</span></label>
+      <input type="email" id="email" placeholder="contoh: budi@email.com" autocomplete="off"/>
+      <div class="field-hint">Kami tidak akan mengirim spam.</div>
+      <div class="field-error" id="err-email">Masukkan email yang valid.</div>
+    </div>
+
+    <div class="field">
+      <label>Bidang Minat <span class="required">*</span></label>
+      <select id="minat">
+        <option value="">— Pilih bidang minat —</option>
+        <option value="Web Development">Web Development</option>
+        <option value="Mobile Development">Mobile Development</option>
+        <option value="Artificial Intelligence">Artificial Intelligence</option>
+        <option value="Data Science">Data Science</option>
+        <option value="Cybersecurity">Cybersecurity</option>
+      </select>
+      <div class="field-error" id="err-minat">Pilih salah satu bidang minat.</div>
+    </div>
+
+    <div class="form-actions">
+      <a href="./index.html" class="btn-back">← Kembali</a>
+      <button class="btn-submit" onclick="handleSubmit()">Daftar Sekarang →</button>
+    </div>
+  </div>
+
+  <!-- Success Panel -->
+  <div class="success-panel" id="successPanel">
+    <div class="success-title">Pendaftaran berhasil!</div>
+    <div class="success-data">
+      <div class="data-row">
+        <span class="data-key">NAMA</span>
+        <span class="data-val" id="res-nama">—</span>
+      </div>
+      <div class="data-row">
+        <span class="data-key">EMAIL</span>
+        <span class="data-val" id="res-email">—</span>
+      </div>
+      <div class="data-row">
+        <span class="data-key">MINAT</span>
+        <span class="data-val" id="res-minat">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stored members list -->
+  <div class="stored-section" id="storedSection" style="display:none;">
+    <h3>
+      Anggota yang Sudah Mendaftar (Sesi Ini)
+      <span class="count-badge" id="storedCount">0</span>
+    </h3>
+    <div class="stored-list" id="storedList"></div>
+  </div>
+</main>
+
+<script>
+  // In-memory array for this session
+  const members = [];
+
+  function initials(name) {
+    return name.split(' ').slice(0,2).map(w => w[0]).join('').toUpperCase();
+  }
+
+  function clearErrors() {
+    ['nama','email','minat'].forEach(id => {
+      document.getElementById(id).classList.remove('invalid','valid');
+      document.getElementById('err-' + id).style.display = 'none';
+    });
+  }
+
+  function showError(id, msg) {
+    document.getElementById(id).classList.add('invalid');
+    const err = document.getElementById('err-' + id);
+    err.textContent = msg;
+    err.style.display = 'block';
+  }
+
+  function validate() {
+    clearErrors();
+    let ok = true;
+    const nama  = document.getElementById('nama').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const minat = document.getElementById('minat').value;
+
+    if (!nama) {
+      showError('nama', 'Nama tidak boleh kosong.'); ok = false;
+    } else {
+      document.getElementById('nama').classList.add('valid');
+    }
+
+    const emailRx = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email || !emailRx.test(email)) {
+      showError('email', 'Masukkan email yang valid.'); ok = false;
+    } else {
+      document.getElementById('email').classList.add('valid');
+    }
+
+    if (!minat) {
+      showError('minat', 'Pilih salah satu bidang minat.'); ok = false;
+    }
+
+    return ok;
+  }
+
+  function handleSubmit() {
+    if (!validate()) return;
+
+    const nama  = document.getElementById('nama').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const minat = document.getElementById('minat').value;
+
+    const member = { nama, email, minat };
+    members.push(member);
+
+    // Also persist to localStorage so index.html can show it
+    const existing = JSON.parse(localStorage.getItem('tc_members') || '[]');
+    existing.push(member);
+    localStorage.setItem('tc_members', JSON.stringify(existing));
+
+    // Show success panel
+    document.getElementById('res-nama').textContent  = nama;
+    document.getElementById('res-email').textContent = email;
+    document.getElementById('res-minat').textContent = minat;
+    document.getElementById('successPanel').classList.add('show');
+
+    // Alert
+    alert(`✅ Pendaftaran berhasil!\n\nNama  : ${nama}\nEmail : ${email}\nMinat : ${minat}\n\nData telah disimpan ke array.`);
+
+    // Render stored list
+    renderStoredList();
+
+    // Reset form
+    document.getElementById('nama').value  = '';
+    document.getElementById('email').value = '';
+    document.getElementById('minat').value = '';
+    clearErrors();
+  }
+
+  function renderStoredList() {
+    const section = document.getElementById('storedSection');
+    const list    = document.getElementById('storedList');
+    const count   = document.getElementById('storedCount');
+
+    section.style.display = 'block';
+    count.textContent = members.length;
+
+    list.innerHTML = '';
+    members.forEach(m => {
+      list.innerHTML += `
+        <div class="stored-item">
+          <div class="stored-avatar">${initials(m.nama)}</div>
+          <div class="stored-info">
+            <div class="stored-name">${m.nama}</div>
+            <div class="stored-detail">${m.email}</div>
+          </div>
+          <span class="stored-minat">${m.minat}</span>
+        </div>`;
+    });
+  }
+
+  // Live validation
+  document.getElementById('nama').addEventListener('input', function() {
+    this.classList.toggle('valid', this.value.trim().length > 0);
+    this.classList.remove('invalid');
+    document.getElementById('err-nama').style.display = 'none';
+  });
+
+  document.getElementById('email').addEventListener('input', function() {
+    const rx = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    this.classList.toggle('valid', rx.test(this.value.trim()));
+    this.classList.remove('invalid');
+    document.getElementById('err-email').style.display = 'none';
+  });
+</script>
+</body>
+</html>
